@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог курсов</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d2d44 100%);
+            color: #e4e4e7;
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок приветствия */
+        .greeting {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 32px;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Секция "Твои купленные курсы" */
+        .purchases {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(8px);
+        }
+
+        .purchases h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .purchase-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .purchase-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            color: #4ade80;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .purchase-item::before {
+            content: "✓";
+            font-weight: bold;
+        }
+
+        .empty-message {
+            color: #71717a;
+            font-style: italic;
+        }
+
+        /* Заголовок каталога */
+        .catalog-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #fafafa;
+        }
+
+        /* Сетка карточек */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Карточка курса */
+        .course-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(167, 139, 250, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(167, 139, 250, 0.4);
+        }
+
+        .course-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .course-card:hover::before {
+            opacity: 1;
+        }
+
+        .course-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fafafa;
+            line-height: 1.3;
+        }
+
+        .course-description {
+            font-size: 14px;
+            color: #a1a1aa;
+            flex-grow: 1;
+        }
+
+        .course-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #a78bfa;
+            margin-top: 4px;
+        }
+
+        /* Кнопки */
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            color: white;
+        }
+
+        .btn-buy:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(167, 139, 250, 0.4);
+        }
+
+        .btn-buy:active {
+            transform: scale(0.98);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #f87171;
+        }
+
+        /* Бейдж "Куплено" */
+        .badge-owned {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(74, 222, 128, 0.15);
+            border: 1px solid rgba(74, 222, 128, 0.4);
+            color: #4ade80;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            width: fit-content;
+            margin-bottom: 4px;
+        }
+
+        .badge-owned::before {
+            content: "✓";
+        }
+
+        /* Пустое состояние каталога */
+        .catalog-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #71717a;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        /* Адаптив */
+        @media (max-width: 640px) {
+            body {
+                padding: 20px 12px;
+            }
+            .catalog-title {
+                font-size: 24px;
+            }
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="greeting">👋 Привет, {{ username }}!</div>
+
+        <div class="purchases">
+            <h2>Твои купленные курсы</h2>
+            <div class="purchase-list">
+                {% for user_course in user_courses %}
+                    <span class="purchase-item">{{ user_course.course.title }}</span>
+                {% empty %}
+                    <span class="empty-message">Вы ещё не купили ни одного курса</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <h1 class="catalog-title">Все курсы</h1>
+
+        <div class="course-grid">
+            {% for course in courses %}
+                <div class="course-card">
+                    <h2 class="course-title">{{ course.title }}</h2>
+                    <p class="course-description">{{ course.description }}</p>
+                    <div class="course-price">{{ course.price }} ₽</div>
+
+                    {% if course.id in bought_ids %}
+                        <span class="badge-owned">Куплено</span>
+                        <div class="button-group">
+                            <form action="{% url 'cancel_purchase' course.id %}" method="post" style="flex:1;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-cancel" style="width:100%;">Отменить покупку</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="button-group">
+                            <form action="{% url 'buy_course' course.id %}" method="post" style="flex:1;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-buy" style="width:100%;">Купить</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="catalog-empty">
+                    <p>😴 Пока нет доступных курсов</p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</body>
+</html>
