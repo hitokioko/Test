@@ -1,0 +1,27 @@
+# Виртуальное окружение
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# База данных (локальная)
+db.sqlite3
+db.sqlite3-journal
+
+# Секреты и настройки
+.env
+*.env
+secret*.json
+
+# Медиа и статика (если собираются локально)
+/media/
+/staticfiles/
+
+# IDE / система
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
